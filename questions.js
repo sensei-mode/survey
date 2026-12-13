@@ -118,11 +118,6 @@ window.SURVEY_SCHEMA = (() => {
       o('gt20k', 'More than ₹20,000'),
       o('pna', 'Prefer not to say'),
     ],
-    interest: [
-      o('no', 'Not for me'),
-      o('maybe', 'Maybe'),
-      o('yes', "I'd try it"),
-    ],
     q15_age: [
       o('u18', 'Under 18'),
       o('18_24', '18 – 24'),
@@ -149,19 +144,9 @@ window.SURVEY_SCHEMA = (() => {
     ],
   };
 
-  // Product directions we're testing (bonus question).
-  const concepts = [
-    { id: 'c_daily', name: 'The Daily Scenario', emoji: '🎲',
-      line: 'One tricky social situation a day on Instagram. Drop your best reply — the community votes for the winner.' },
-    { id: 'c_levels', name: 'Skill Levels', emoji: '🕹️',
-      line: 'Bite-sized practice games for one skill at a time — saying no, asking for a raise, starting a chat. Levels, streaks, instant feedback.' },
-    { id: 'c_sensei', name: 'Your Personal Sensei', emoji: '🥋',
-      line: 'An AI coach that learns your real situations and builds realistic role-play “playgrounds” with twists — a gym for conversations.' },
-  ];
-
   const challengeLabel = {};
   const challengeGroup = {};
   challengeGroups.forEach(g => g.items.forEach(i => { challengeLabel[i.id] = i.label; challengeGroup[i.id] = g.id; }));
 
-  return { challengeGroups, options, concepts, challengeLabel, challengeGroup };
+  return { challengeGroups, options, challengeLabel, challengeGroup };
 })();

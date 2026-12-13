@@ -34,4 +34,4 @@ Every response then appears as a row in the `responses` tab. The sheet has one c
 
 ## Dashboard
 
-Open `/dashboard.html` and enter your dashboard key. It shows completion, drop-off, challenge frequency, weighted top-3 priorities, a challenge × age/gender/occupation heatmap, interest in each product concept, and a searchable list of open-text answers. You can filter everything and export to CSV or JSON.
+Open `/dashboard.html` and enter your dashboard key. It shows completion, drop-off, challenge frequency, weighted top-3 priorities, a challenge × age/gender/occupation heatmap and a searchable list of open-text answers. You can filter everything and export to CSV or JSON.

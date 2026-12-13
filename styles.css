@@ -179,24 +179,6 @@ em { font-style: italic; color: var(--accent); }
 .starter:hover { background: var(--accent-soft); }
 .field-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--muted); }
 
-/* Concepts */
-.concepts { display: grid; gap: 12px; }
-.concept {
-  background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 18px;
-  transition: border-color .2s;
-}
-.concept.answered { border-color: var(--accent-line); }
-.concept-head { display: flex; gap: 12px; align-items: flex-start; }
-.concept-emo { font-size: 28px; line-height: 1; flex: none; margin-top: 2px; }
-.concept h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 600; font-size: 19px; }
-.concept p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
-.seg button {
-  padding: 10px 6px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg);
-  font-size: 14px; font-weight: 600; color: var(--ink-2);
-}
-.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-
 /* Footer nav */
 .navbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;

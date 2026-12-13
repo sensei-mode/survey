@@ -44,7 +44,7 @@
   }
   const needRank = (a) => Math.min(3, picked(a).length);
 
-  const SECTIONS = ['Your challenges', "What you've tried", 'What gets in the way', 'Quick gut-check', 'About you'];
+  const SECTIONS = ['Your challenges', "What you've tried", 'What gets in the way', 'About you'];
 
   const STEPS = [
     { id: 'q1', sec: 0, kind: 'multi', key: 'q1_challenges', groups: S.challengeGroups, exclusive: ['none'], otherKey: 'q1_other',
@@ -121,23 +121,14 @@
       show: (a) => !noneMode(a),
       title: () => 'In the last 12 months, have you <em>spent money</em> specifically to improve any of these skills?' },
 
-    { id: 'q14', sec: 2, kind: 'text', key: 'q14_one_change', optional: true,
-      title: () => 'If you could change <em>one thing</em> about how you communicate or connect with people, what would it be — and why?',
-      help: 'One sentence is perfect.',
-      placeholder: 'I’d love to be able to…' },
+    { id: 'q15', sec: 3, kind: 'single', key: 'q15_age', options: S.options.q15_age,
+      title: () => 'Nearly there. Which <em>age group</em> are you in?' },
 
-    { id: 'concepts', sec: 3, kind: 'concepts', optional: true,
-      title: () => 'Three ideas we’re exploring. <em>Would you use them?</em>',
-      help: 'Gut reactions only — no wrong answers.' },
-
-    { id: 'q15', sec: 4, kind: 'single', key: 'q15_age', options: S.options.q15_age,
-      title: () => 'Almost done. Which <em>age group</em> are you in?' },
-
-    { id: 'q16', sec: 4, kind: 'single', key: 'q16_gender', options: S.options.q16_gender, otherOn: 'self', otherKey: 'q16_self',
+    { id: 'q16', sec: 3, kind: 'single', key: 'q16_gender', options: S.options.q16_gender, otherOn: 'self', otherKey: 'q16_self',
       otherPlaceholder: 'How do you describe yourself?',
       title: () => 'What’s your <em>gender</em>?' },
 
-    { id: 'q17', sec: 4, kind: 'single', key: 'q17_occupation', options: S.options.q17_occupation, optional: true,
+    { id: 'q17', sec: 3, kind: 'single', key: 'q17_occupation', options: S.options.q17_occupation, optional: true,
       title: () => 'Last one! What best describes you <em>right now</em>?' },
   ];
 
@@ -154,7 +145,6 @@
     return true;
   }
   function hasAnswer(s, a = A()) {
-    if (s.kind === 'concepts') return S.concepts.some((c) => a[c.id]);
     const v = a[s.key];
     return Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim());
   }
@@ -164,7 +154,7 @@
     const a = A();
     const out = {};
     for (const s of visible()) {
-      const keys = s.kind === 'concepts' ? S.concepts.map((c) => c.id) : [s.key];
+      const keys = [s.key];
       if (s.otherKey) keys.push(s.otherKey);
       for (const k of keys) if (a[k] != null && a[k] !== '' && !(Array.isArray(a[k]) && !a[k].length)) out[k] = a[k];
     }
@@ -402,30 +392,6 @@
     return wrap;
   }
 
-  function renderConcepts() {
-    const a = A();
-    const box = h('div', { class: 'concepts' });
-    for (const c of S.concepts) {
-      const card = h('div', { class: 'concept' + (a[c.id] ? ' answered' : ''), role: 'group', 'aria-label': c.name });
-      const seg = h('div', { class: 'seg' });
-      for (const opt of S.options.interest) {
-        seg.append(h('button', {
-          type: 'button', 'data-id': opt.id, 'aria-pressed': String(a[c.id] === opt.id),
-          onclick: () => {
-            a[c.id] = a[c.id] === opt.id ? undefined : opt.id; save();
-            seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === a[c.id]));
-            card.classList.toggle('answered', !!a[c.id]);
-            refreshChrome();
-          },
-        }, opt.label));
-      }
-      card.append(h('div', { class: 'concept-head' }, h('div', { class: 'concept-emo', 'aria-hidden': 'true' }, c.emoji),
-        h('div', {}, h('h3', {}, c.name), h('p', {}, c.line))), seg);
-      box.append(card);
-    }
-    return box;
-  }
-
   function renderIntro() {
     const resumable = !!resumeTo;
     return h('section', { class: 'hero' },
@@ -477,7 +443,7 @@
     else {
       node = document.createDocumentFragment();
       node.append(header(s));
-      node.append(({ multi: renderMulti, rank: renderRank, single: renderSingle, scale: renderScale, text: renderText, concepts: renderConcepts })[s.kind](s));
+      node.append(({ multi: renderMulti, rank: renderRank, single: renderSingle, scale: renderScale, text: renderText })[s.kind](s));
     }
     stage.replaceChildren(node);
     stage.classList.remove('anim-fwd', 'anim-back');
@@ -497,7 +463,7 @@
     const i = vis.indexOf(s);
     if (i === vis.length - 1) return submit();
     const n = vis[i + 1];
-    if (n.sec !== s.sec) toast(`Part ${n.sec + 1} of 5 · ${SECTIONS[n.sec]}`);
+    if (n.sec !== s.sec) toast(`Part ${n.sec + 1} of ${SECTIONS.length} · ${SECTIONS[n.sec]}`);
     goto(n.id, 1);
     queueSync();
   }

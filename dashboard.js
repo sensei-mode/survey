@@ -18,8 +18,8 @@
   const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
   const labelMap = (list) => Object.fromEntries(list.map((o) => [o.id, o.label]));
   const L = Object.fromEntries(Object.entries(S.options).map(([k, v]) => [k, labelMap(v)]));
-  const STEP_ORDER = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13', 'q14', 'concepts', 'q15', 'q16', 'q17'];
-  const STEP_NAME = { q1: 'Challenges', q2: 'Top 3', q3: 'Story', q4: 'Frequency', q5: 'Impact', q6: 'Tried', q7: 'Effectiveness', q8: 'Improvement', q9: 'Assessing', q10: 'Improvement story', q11: 'Assess confidence', q12: 'Barriers', q13: 'Spend', q14: 'One change', concepts: 'Product ideas', q15: 'Age', q16: 'Gender', q17: 'Occupation' };
+  const STEP_ORDER = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13', 'q15', 'q16', 'q17'];
+  const STEP_NAME = { q1: 'Challenges', q2: 'Top 3', q3: 'Story', q4: 'Frequency', q5: 'Impact', q6: 'Tried', q7: 'Effectiveness', q8: 'Improvement', q9: 'Assessing', q10: 'Improvement story', q11: 'Assess confidence', q12: 'Barriers', q13: 'Spend', q15: 'Age', q16: 'Gender', q17: 'Occupation' };
 
   let ALL = [];
   let source = '';
@@ -180,10 +180,6 @@
     g.append(card('What gets in the way', '% of respondents (Q12)', bars(countMulti(rows, 'q12_barriers', S.options.q12_barriers))));
     g.append(card('Money spent in the last 12 months', 'Specifically on improving these skills (Q13)', bars(countSingle(rows, 'q13_spend', S.options.q13_spend), { sort: false })));
 
-    // Product ideas
-    g.append(card('Product directions', 'Interest in each concept (bonus question)', conceptStack(rows)));
-    g.append(card('Who wants the Personal Sensei?', '% answering “I’d try it”, by age group', bars(conceptBy(rows, 'c_sensei', 'q15_age', S.options.q15_age), { sort: false, valueFmt: (i) => [h('b', {}, `${pct(i.n, i.base)}%`), ` · n=${i.base}`] })));
-
     // Demographics
     g.append(card('Age', null, bars(countSingle(rows, 'q15_age', S.options.q15_age), { sort: false })));
     g.append(card('Gender', null, bars(countSingle(rows, 'q16_gender', S.options.q16_gender), { sort: false })));
@@ -203,7 +199,6 @@
     const tried = triedBase.filter((r) => !r.answers.q6_tried.includes('none')).length;
     const spendBase = rows.filter((r) => r.answers.q13_spend && r.answers.q13_spend !== 'pna');
     const spent = spendBase.filter((r) => r.answers.q13_spend !== 'none').length;
-    const sensei = rows.filter((r) => r.answers.c_sensei);
     const m = median(durs);
     const tiles = [
       [done, 'completed responses'],
@@ -213,7 +208,6 @@
       [imp.length ? (imp.reduce((a, b) => a + b, 0) / imp.length).toFixed(1) : '—', 'avg. impact (1–5)'],
       [triedBase.length ? `${pct(tried, triedBase.length)}%` : '—', 'actively tried to improve'],
       [spendBase.length ? `${pct(spent, spendBase.length)}%` : '—', 'spent money on it'],
-      [sensei.length ? `${pct(sensei.filter((r) => r.answers.c_sensei === 'yes').length, sensei.length)}%` : '—', '“I’d try” Personal Sensei'],
     ];
     $('#kpis').replaceChildren(...tiles.map(([v, l]) => h('div', { class: 'kpi' }, h('div', { class: 'v' }, String(v)), h('div', { class: 'l' }, l))));
   }
@@ -277,23 +271,6 @@
     return card('Challenges by segment', '% of each group that picked the challenge — darker = more common. Look for groups with a distinctive pain.', h('div', {}, ctl, h('div', { class: 'heat-wrap' }, tbl)), true);
   }
 
-  function conceptStack(rows) {
-    const levels = S.options.interest;
-    return stacked(S.concepts.map((c) => {
-      const counts = levels.map((l) => rows.filter((r) => r.answers[c.id] === l.id).length);
-      const tot = counts.reduce((a, b) => a + b, 0);
-      return { label: `${c.emoji}  ${c.name}`, counts, note: tot ? `${pct(counts[2], tot)}% would try · n=${tot}` : 'n=0' };
-    }), levels.map((l) => l.label), ['var(--seq-1)', 'var(--seq-2)', 'var(--seq-3)']);
-  }
-
-  function conceptBy(rows, cid, dim, opts) {
-    const items = opts.filter((o) => o.id !== 'pna').map((o) => {
-      const grp = rows.filter((r) => r.answers[dim] === o.id && r.answers[cid]);
-      return { label: o.label, n: grp.filter((r) => r.answers[cid] === 'yes').length, base: grp.length };
-    });
-    return { base: items.reduce((a, i) => a + i.base, 0), items };
-  }
-
   function dropoff() {
     const partial = ALL.filter((r) => r.status !== 'complete');
     if (!partial.length) return h('div', { class: 'empty' }, 'Nobody has abandoned the survey yet.');
@@ -305,7 +282,7 @@
 
   let quoteField = 'q3_story', quoteQuery = '';
   function quotesCard(rows) {
-    const fields = { q3_story: 'Recent struggle (Q3)', q10_improved_story: 'Moment of improvement (Q10)', q14_one_change: 'One thing to change (Q14)', other: '“Other” write-ins' };
+    const fields = { q3_story: 'Recent struggle (Q3)', q10_improved_story: 'Moment of improvement (Q10)', other: '“Other” write-ins' };
     const list = h('div', { class: 'quotes' });
     const fill = () => {
       list.replaceChildren();
@@ -361,7 +338,6 @@
     const youngBias = { dating: 2.4, strangers: 2, friends: 1.8, interviews: 1.8, rejection: 1.6, engaging: 1.5 };
     const olderBias = { salary: 2.2, meetings: 1.9, difficult_convos: 2, feedback: 1.7, influencing: 1.6, boundaries: 1.4 };
     const stories = ['I froze when my manager asked me to justify my rating and I just agreed with everything.', 'I said yes to extra weekend work even though I had plans. I wish I had said I could help on Monday.', 'At a networking event I stood near the snacks for an hour and left without talking to anyone.', 'On a date the conversation died after 10 minutes and I didn’t know how to restart it.', 'My friend kept making jokes about me and I laughed along instead of saying it hurt.', 'I asked for a raise but backed down the moment they said budgets were tight.'];
-    const changes = ['Say what I actually think without rehearsing it ten times.', 'Stop over-apologising.', 'Be comfortable with silence in conversations.', 'Ask for what I want at work without feeling greedy.', 'Not take rejection so personally.'];
     const out = [];
     for (let i = 0; i < n; i++) {
       const age = pick(ids(S.options.q15_age), [3, 30, 38, 16, 7, 4, 2]);
@@ -389,12 +365,8 @@
         a.q12_barriers = [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 4) }, () => pick(ids(S.options.q12_barriers).slice(0, 12), [16, 10, 18, 22, 15, 8, 20, 14, 17, 9, 13, 3])))];
         a.q13_spend = pick(ids(S.options.q13_spend), [62, 14, 12, 6, 2, 4]);
       }
-      if (rnd() < 0.5) a.q14_one_change = changes[Math.floor(rnd() * changes.length)];
-      a.c_daily = pick(['no', 'maybe', 'yes'], young ? [20, 40, 40] : [38, 40, 22]);
-      a.c_levels = pick(['no', 'maybe', 'yes'], [24, 44, 32]);
-      a.c_sensei = pick(['no', 'maybe', 'yes'], young ? [30, 42, 28] : [22, 40, 38]);
       const complete = rnd() < 0.78;
-      out.push({ id: 's' + i, status: complete ? 'complete' : 'partial', last_step: complete ? 'q17' : pick(STEP_ORDER, [2, 2, 6, 2, 2, 5, 1, 1, 3, 3, 1, 4, 2, 6, 3, 1, 1, 1]),
+      out.push({ id: 's' + i, status: complete ? 'complete' : 'partial', last_step: complete ? 'q17' : pick(STEP_ORDER, [2, 2, 6, 2, 2, 5, 1, 1, 3, 3, 1, 4, 2, 1, 1, 1]),
         duration_sec: 150 + Math.floor(rnd() * 260), device: pick(['mobile', 'desktop', 'tablet'], [72, 25, 3]), answers: a });
     }
     return out;
