@@ -44,7 +44,7 @@
     const r = await fetch(CFG.endpoint + '?key=' + encodeURIComponent(key));
     const j = await r.json();
     if (!j.rows) throw new Error('That key didn’t work.');
-    return j.rows;
+    return j.rows.map((r) => ({ ...r, answers: S.normalize(r.answers) }));
   }
   async function connect(key) {
     $('#gateErr').textContent = '';

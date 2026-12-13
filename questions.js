@@ -124,5 +124,39 @@ window.SURVEY_SCHEMA = (() => {
   const challengeGroup = {};
   challengeGroups.forEach(g => g.items.forEach(i => { challengeLabel[i.id] = i.label; challengeGroup[i.id] = g.id; }));
 
-  return { challengeGroups, options, challengeLabel, challengeGroup };
+  // Answers collected before the option lists were shortened, mapped onto today's options.
+  const legacy = {
+    challenge: { meetings: 'speaking', public_speaking: 'speaking', difficult_convos: 'tough_talks', feedback: 'tough_talks',
+      strangers: 'small_talk', engaging: 'small_talk', standing_up: 'boundaries' },
+    q4_frequency: { occasionally: 'rare_important' },
+    q6_tried: { therapist: 'professional', coach: 'professional', mentor: 'people', friends: 'people', family: 'people', colleagues: 'people' },
+    q8_improvement: { significant: 'a_lot', moderate: 'somewhat', slight: 'a_little', none: 'not_really', worse: 'not_really' },
+    q9_assess: { less_anxiety: 'confident', handle_better: 'outcomes', feedback_people: 'feedback', feedback_pro: 'feedback', structured: 'tracking', no_way: null },
+    q11_assess_confidence: { extremely: 'very' },
+    q12_barriers: { no_partner: 'no_practice', uncomfortable: 'judged', measuring: 'no_feedback', what_to_improve: 'where_start' },
+    q13_spend: { '5k_20k': 'gt5k', gt20k: 'gt5k' },
+    q15_age: { '45_54': '45p', '55p': '45p' },
+    q17_occupation: { between: 'other', pna: null },
+  };
+  const remap = (map, v) => (v in map ? map[v] : v);
+  const remapList = (map, xs) => [...new Set((xs || []).map((x) => remap(map, x)).filter(Boolean))];
+
+  function normalize(a) {
+    const out = {};
+    for (const [k, v] of Object.entries(a || {})) {
+      const m = /^(freq|impact)_(.+)$/.exec(k);
+      if (m) {
+        const key = m[1] + '_' + remap(legacy.challenge, m[2]);
+        const val = m[1] === 'freq' ? remap(legacy.q4_frequency, v) : v;
+        // Two old challenges can merge into one; keep the stronger impact and the first frequency.
+        if (!(key in out) || (m[1] === 'impact' && Number(val) > Number(out[key]))) out[key] = val;
+      } else if (k === 'q1_challenges' || k === 'q2_top3') out[k] = remapList(legacy.challenge, v);
+      else if (Array.isArray(v) && legacy[k]) out[k] = remapList(legacy[k], v);
+      else if (legacy[k]) { const r = remap(legacy[k], v); if (r != null) out[k] = r; }
+      else out[k] = v;
+    }
+    return out;
+  }
+
+  return { challengeGroups, options, challengeLabel, challengeGroup, normalize };
 })();
