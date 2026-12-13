@@ -60,7 +60,7 @@
     $('#refresh').hidden = source !== 'live';
     $('#sourceNote').textContent = source === 'live'
       ? `Live · ${ALL.length} responses · updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-      : 'Sample data — made up, for previewing the layout';
+      : 'Sample data (made up, for previewing the layout)';
     renderAll();
   }
 
@@ -234,9 +234,9 @@
     const w = rows.filter((r) => has(r, 'work')).length, p = rows.filter((r) => has(r, 'personal')).length;
     const both = rows.filter((r) => has(r, 'work') && has(r, 'personal')).length;
     return bars({ base, items: [
-      { label: 'At work', emoji: '💼', n: w },
-      { label: 'Personal & social', emoji: '🫂', n: p },
-      { label: 'Both', emoji: '🔀', n: both },
+      { label: 'At work', n: w },
+      { label: 'Personal and social', n: p },
+      { label: 'Both', n: both },
     ] }, { sort: false });
   }
 

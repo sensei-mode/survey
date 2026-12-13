@@ -44,92 +44,92 @@
   }
   const needRank = (a) => Math.min(3, picked(a).length);
 
-  const SECTIONS = ['Your challenges', "What you've tried", 'What gets in the way', 'About you'];
+  const SECTIONS = ['Your challenges', 'What you’ve tried', 'What gets in the way', 'About you'];
 
   const STEPS = [
     { id: 'q1', sec: 0, kind: 'multi', key: 'q1_challenges', groups: S.challengeGroups, exclusive: ['none'], otherKey: 'q1_other',
-      otherPlaceholder: 'What else is hard for you?',
-      title: () => 'Which of these do you <em>consistently</em> find hard — and wish you were better at?',
-      help: 'Tap everything that feels true. There are no wrong answers.',
+      otherPlaceholder: 'What else do you find hard?',
+      title: () => 'Which of these do you consistently find hard?',
+      help: 'Select all that apply. Nobody will see your name.',
       valid: (a) => (a.q1_challenges || []).length > 0 && (!(a.q1_challenges || []).includes('other') || !!(a.q1_other || '').trim()) },
 
     { id: 'q2', sec: 0, kind: 'rank', key: 'q2_top3',
       show: (a) => !noneMode(a) && picked(a).length > 1,
-      title: (a) => needRank(a) === 3 ? 'If you could only get better at <em>three</em>, which would they be?' : 'Which matters <em>most</em> to you?',
-      help: 'Tap in order of priority — your first tap is #1.',
+      title: (a) => needRank(a) === 3 ? 'Pick the three you’d most like to get better at.' : 'Which one matters more to you?',
+      help: 'Tap them in order. Your first tap is number one.',
       valid: (a) => (a.q2_top3 || []).length === needRank(a) },
 
     { id: 'q3', sec: 0, kind: 'text', key: 'q3_story', optional: true,
       show: (a) => !noneMode(a),
-      title: () => 'Think of a recent moment where one of these showed up. <em>What happened</em> — and what do you wish you’d done differently?',
-      help: 'A few lines is plenty. Please leave out names or anything identifying.',
-      starters: ['I froze when…', 'I said yes even though…', 'I wish I had said…', 'It went sideways because…'],
-      placeholder: 'Last week, I…' },
+      title: () => 'Think of a recent time one of these came up. What happened, and what do you wish you’d done differently?',
+      help: 'A few sentences is plenty. Please leave out names.',
+      starters: ['I froze when…', 'I said yes even though…', 'I wish I had said…'],
+      placeholder: 'Type your answer here' },
 
     { id: 'q4', sec: 0, kind: 'single', key: 'q4_frequency', options: S.options.q4_frequency,
       show: (a) => !noneMode(a),
-      title: (a) => `How often do you run into <em>${esc(biggest(a))}</em>?`,
-      help: 'Your #1 pick. A rough guess is fine.' },
+      title: (a) => `How often do you run into <span class="hl">${esc(biggest(a))}</span>?`,
+      help: 'Your number one. A rough guess is fine.' },
 
     { id: 'q5', sec: 0, kind: 'scale', key: 'q5_impact', options: S.options.q5_impact,
       show: (a) => !noneMode(a),
-      title: () => 'How much does it <em>hold you back</em> in life?',
-      help: 'Think career, relationships, peace of mind — whatever applies.',
-      axis: ['Barely', 'A lot'] },
+      title: () => 'How much does it hold you back?',
+      help: 'At work, in relationships, in how you feel. Whatever applies.',
+      axis: ['Very little', 'Extremely'] },
 
     { id: 'q6', sec: 1, kind: 'multi', key: 'q6_tried', options: S.options.q6_tried, exclusive: ['none'], otherKey: 'q6_other',
       otherPlaceholder: 'What else have you tried?',
       show: (a) => !noneMode(a),
-      title: () => 'Have you actively tried to get better at it? <em>What have you tried?</em>',
+      title: () => 'Have you tried to get better at it? What have you tried?',
       help: 'Select all that apply.',
       valid: (a) => (a.q6_tried || []).length > 0 },
 
     { id: 'q7', sec: 1, kind: 'single', key: 'q7_effectiveness', options: S.options.q7_effectiveness,
       show: (a) => !noneMode(a) && tried(a),
-      title: () => 'Overall, how <em>effective</em> have those been?' },
+      title: () => 'How well has that worked?' },
 
     { id: 'q8', sec: 1, kind: 'single', key: 'q8_improvement', options: S.options.q8_improvement,
       show: (a) => !noneMode(a) && tried(a),
-      title: () => 'Since you started working on it, how much have you <em>actually</em> improved?' },
+      title: () => 'How much have you improved since you started?' },
 
     { id: 'q9', sec: 1, kind: 'multi', key: 'q9_assess', options: S.options.q9_assess, otherKey: 'q9_other',
       otherPlaceholder: 'How else do you tell?',
       show: (a) => !noneMode(a) && tried(a),
-      title: () => 'How do you <em>tell</em> whether you’ve improved?',
+      title: () => 'How do you know whether you’ve improved?',
       help: 'Select all that apply.',
       valid: (a) => (a.q9_assess || []).length > 0 },
 
     { id: 'q10', sec: 1, kind: 'text', key: 'q10_improved_story', optional: true,
       show: (a) => !noneMode(a) && tried(a) && ['significant', 'moderate', 'slight'].includes(a.q8_improvement),
-      title: () => 'Was there a moment you <em>noticed</em> you’d got better? What tipped you off?',
-      help: 'Totally optional — but these stories are gold for us.',
+      title: () => 'Was there a moment you noticed you’d got better? What gave it away?',
+      help: 'Optional, but these stories help us a lot.',
       starters: ['I realised it when…', 'Someone told me…', 'I didn’t panic when…'],
-      placeholder: 'The moment I knew was…' },
+      placeholder: 'Type your answer here' },
 
     { id: 'q11', sec: 1, kind: 'single', key: 'q11_assess_confidence', options: S.options.q11_assess_confidence,
       show: (a) => !noneMode(a),
-      title: () => 'How confident are you that you can judge your own progress <em>objectively</em>?' },
+      title: () => 'How confident are you that you can judge your own progress objectively?' },
 
     { id: 'q12', sec: 2, kind: 'multi', key: 'q12_barriers', options: S.options.q12_barriers, exclusive: ['nothing'], otherKey: 'q12_other',
       otherPlaceholder: 'What else gets in the way?',
       show: (a) => !noneMode(a),
-      title: () => 'What’s <em>stopped you</em> from working on this more?',
+      title: () => 'What’s stopped you from working on it more?',
       help: 'Select all that apply.',
       valid: (a) => (a.q12_barriers || []).length > 0 },
 
     { id: 'q13', sec: 2, kind: 'single', key: 'q13_spend', options: S.options.q13_spend,
       show: (a) => !noneMode(a),
-      title: () => 'In the last 12 months, have you <em>spent money</em> specifically to improve any of these skills?' },
+      title: () => 'Have you spent money on improving any of these in the last 12 months?' },
 
     { id: 'q15', sec: 3, kind: 'single', key: 'q15_age', options: S.options.q15_age,
-      title: () => 'Nearly there. Which <em>age group</em> are you in?' },
+      title: () => 'What’s your age group?' },
 
     { id: 'q16', sec: 3, kind: 'single', key: 'q16_gender', options: S.options.q16_gender, otherOn: 'self', otherKey: 'q16_self',
       otherPlaceholder: 'How do you describe yourself?',
-      title: () => 'What’s your <em>gender</em>?' },
+      title: () => 'What’s your gender?' },
 
     { id: 'q17', sec: 3, kind: 'single', key: 'q17_occupation', options: S.options.q17_occupation, optional: true,
-      title: () => 'Last one! What best describes you <em>right now</em>?' },
+      title: () => 'Last one. What best describes you right now?' },
   ];
 
   const visible = () => STEPS.filter((s) => !s.show || s.show(A()));
@@ -210,6 +210,10 @@
     const t = $('#toast'); t.textContent = msg; t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
+  const TICK = '<svg class="tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+  function setNext(label, kbd) {
+    nextBtn.replaceChildren(label, kbd && !TOUCH ? h('span', { class: 'kbd' }, kbd) : '');
+  }
   function refreshChrome() {
     const s = stepById(state.step);
     const inQ = !!s;
@@ -220,29 +224,26 @@
     $('#progressBar > i').style.width = `${Math.round((i / vis.length) * 100)}%`;
     // A count like "4 / 13" jumps around as branches open, so show a rough time left instead.
     const left = inQ ? vis.slice(i).reduce((t, st) => t + (st.kind === 'text' ? 40 : st.kind === 'single' || st.kind === 'scale' ? 8 : 15), 0) : 0;
-    $('#progressMeta').textContent = !inQ ? '' : left < 45 ? 'almost done' : `~${Math.max(1, Math.round(left / 60))} min left`;
-    const cur = inQ ? s.sec : state.step === 'done' ? SECTIONS.length : -1;
-    $('#dots').replaceChildren(...(cur < 0 ? [] : SECTIONS.map((_, k) => h('i', { class: k < cur ? 'on' : k === cur ? 'cur' : '' }))));
+    $('#progressMeta').textContent = !inQ ? '' : left < 45 ? 'Almost done' : `${Math.max(1, Math.round(left / 60))} min left`;
     if (!inQ) return;
     const last = i === vis.length - 1;
     const answered = hasAnswer(s);
     nextBtn.disabled = !isValid(s);
-    nextBtn.textContent = last ? 'Submit ✓' : 'Continue';
-    nextBtn.className = last ? 'btn btn-accent' : 'btn btn-primary';
+    setNext(last ? 'Submit' : 'Continue', s.kind === 'text' ? '⌘↵' : '↵');
     skipBtn.hidden = !(s.optional && !answered);
     nextBtn.hidden = s.optional && !answered && !last;
-    if (s.optional && !answered && last) nextBtn.textContent = 'Skip & submit';
+    if (s.optional && !answered && last) setNext('Skip and submit', '↵');
     backBtn.style.visibility = i === 0 ? 'hidden' : 'visible';
-    $('#hint').innerHTML = s.kind === 'text' ? '<kbd>⌘</kbd> + <kbd>Enter ↵</kbd>' : s.kind === 'single' ? 'press <kbd>A</kbd>–<kbd>' + letter(s.options.length - 1) + '</kbd>' : s.kind === 'scale' ? 'press <kbd>1</kbd>–<kbd>5</kbd>' : 'press <kbd>Enter ↵</kbd>';
   }
 
   // ───────── Renderers ─────────
   function header(s) {
     const frag = document.createDocumentFragment();
-    frag.append(h('div', { class: 'eyebrow' }, h('b', {}, `Part ${s.sec + 1} of ${SECTIONS.length}`), h('span', {}, SECTIONS[s.sec])));
+    const n = visible().indexOf(s) + 1;
+    frag.append(h('div', { class: 'q-meta' }, h('span', { class: 'q-num' }, `${String(n).padStart(2, '0')} →`), h('span', { class: 'mono' }, SECTIONS[s.sec])));
     frag.append(h('h1', { class: 'q-title', id: 'qtitle', html: s.title(A()) }));
     if (s.help || s.optional) {
-      frag.append(h('p', { class: 'q-help', html: (s.help ? esc(s.help) : '') + (s.optional ? ' <span class="tag">Optional</span>' : '') }));
+      frag.append(h('p', { class: 'q-help', html: (s.help ? esc(s.help) : '') + (s.optional ? '<span class="opt">Optional</span>' : '') }));
     }
     return frag;
   }
@@ -255,94 +256,86 @@
     return wrap;
   }
 
+  function optRow(i, label, attrs, extraClass = '') {
+    const b = h('button', Object.assign({ type: 'button', class: 'opt-row ' + extraClass }, attrs),
+      h('span', { class: 'key', 'aria-hidden': 'true' }, letter(i)), h('span', {}, label));
+    b.insertAdjacentHTML('beforeend', TICK);
+    return b;
+  }
+
   function renderMulti(s) {
     const a = A();
     const groups = s.groups || [{ items: s.options }];
     const box = h('div', { role: 'group', 'aria-labelledby': 'qtitle' });
+    const all = groups.flatMap((g) => g.items);
     let other;
+    const toggle = (id) => {
+      let sel = (a[s.key] || []).slice();
+      if (sel.includes(id)) sel = sel.filter((x) => x !== id);
+      else if ((s.exclusive || []).includes(id)) sel = [id];
+      else sel = sel.filter((x) => !(s.exclusive || []).includes(x)).concat(id);
+      a[s.key] = sel;
+      if (s.key === 'q1_challenges' && a.q2_top3) a.q2_top3 = a.q2_top3.filter((x) => sel.includes(x));
+      save(); sync();
+    };
     const sync = () => {
       const sel = new Set(a[s.key] || []);
-      box.querySelectorAll('.pill').forEach((b) => b.setAttribute('aria-pressed', sel.has(b.dataset.id)));
+      box.querySelectorAll('.opt-row').forEach((b) => b.setAttribute('aria-pressed', sel.has(b.dataset.id)));
       if (other) {
-        const show = sel.has('other');
         const was = !other.hidden;
-        other.hidden = !show;
-        if (show && !was) other.querySelector('input').focus();
+        other.hidden = !sel.has('other');
+        if (!other.hidden && !was) other.querySelector('input').focus();
       }
       refreshChrome();
     };
+    let idx = 0;
     for (const g of groups) {
-      if (g.title) box.append(h('div', { class: 'group-title' }, g.title));
-      const row = h('div', { class: 'pills' });
-      for (const it of g.items) {
-        row.append(h('button', {
-          type: 'button', class: 'pill', 'data-id': it.id, 'aria-pressed': 'false',
-          onclick: () => {
-            let sel = (a[s.key] || []).slice();
-            if (sel.includes(it.id)) sel = sel.filter((x) => x !== it.id);
-            else if ((s.exclusive || []).includes(it.id)) sel = [it.id];
-            else sel = sel.filter((x) => !(s.exclusive || []).includes(x)).concat(it.id);
-            a[s.key] = sel;
-            if (s.key === 'q1_challenges' && a.q2_top3) a.q2_top3 = a.q2_top3.filter((x) => sel.includes(x));
-            save(); sync();
-          },
-        }, it.emoji ? h('span', { class: 'emo', 'aria-hidden': 'true' }, it.emoji) : null, it.label));
-      }
-      box.append(row);
+      if (g.title) box.append(h('div', { class: 'group-title mono' }, g.title));
+      const list = h('div', { class: 'opts' + (all.length > 6 ? ' two' : '') });
+      for (const it of g.items) list.append(optRow(idx++, it.label, { 'data-id': it.id, 'aria-pressed': 'false', onclick: () => toggle(it.id) }));
+      box.append(list);
     }
     if (s.otherKey) { other = otherInput(s, (a[s.key] || []).includes('other')); box.append(other); }
+    s._choose = (i) => all[i] && toggle(all[i].id);
     setTimeout(sync);
     return box;
   }
 
   function renderRank(s) {
     const a = A();
-    const box = h('div', { role: 'group', 'aria-labelledby': 'qtitle' });
-    const row = h('div', { class: 'pills' });
+    const box = h('div', { class: 'opts', role: 'group', 'aria-labelledby': 'qtitle' });
+    const ids = picked(a);
     const sync = () => {
       const order = a.q2_top3 || [];
-      row.querySelectorAll('.pill').forEach((b) => {
+      box.querySelectorAll('.opt-row').forEach((b, i) => {
         const r = order.indexOf(b.dataset.id);
         b.setAttribute('aria-pressed', r >= 0);
-        const badge = b.querySelector('.rank');
-        badge.hidden = r < 0;
-        badge.textContent = r >= 0 ? r + 1 : '';
-        b.querySelector('.emo').hidden = r >= 0;
+        b.querySelector('.key').textContent = r >= 0 ? r + 1 : letter(i);
       });
       refreshChrome();
     };
-    for (const id of picked(a)) {
-      const item = S.challengeGroups.flatMap((g) => g.items).find((x) => x.id === id);
-      row.append(h('button', {
-        type: 'button', class: 'pill', 'data-id': id,
-        onclick: () => {
-          let order = (a.q2_top3 || []).slice();
-          if (order.includes(id)) order = order.filter((x) => x !== id);
-          else if (order.length < needRank(a)) order.push(id);
-          else { toast(`Max ${needRank(a)} — tap one to remove it`); return; }
-          a.q2_top3 = order; save(); sync();
-          if (order.length === needRank(a)) setTimeout(() => { if (isValid(s)) next(); }, 450);
-        },
-      }, h('span', { class: 'rank', hidden: true }), h('span', { class: 'emo', 'aria-hidden': 'true' }, item.emoji), labelOf(a, id)));
-    }
-    box.append(row);
+    const tap = (id) => {
+      let order = (a.q2_top3 || []).slice();
+      if (order.includes(id)) order = order.filter((x) => x !== id);
+      else if (order.length < needRank(a)) order.push(id);
+      else { toast(`You can pick ${needRank(a)}. Tap one to remove it.`); return; }
+      a.q2_top3 = order; save(); sync();
+      if (order.length === needRank(a)) setTimeout(() => { if (state.step === s.id && isValid(s)) next(); }, 450);
+    };
+    ids.forEach((id, i) => box.append(optRow(i, labelOf(a, id), { 'data-id': id, onclick: () => tap(id) }, 'rank-row')));
+    s._choose = (i) => ids[i] && tap(ids[i]);
     setTimeout(sync);
     return box;
   }
 
   function renderSingle(s) {
     const a = A();
-    const box = h('div', { class: 'rows', role: 'radiogroup', 'aria-labelledby': 'qtitle' });
+    const box = h('div', { class: 'opts', role: 'radiogroup', 'aria-labelledby': 'qtitle' });
     let other;
-    s.options.forEach((opt, i) => {
-      box.append(h('button', {
-        type: 'button', class: 'row', role: 'radio', 'data-id': opt.id, 'aria-pressed': String(a[s.key] === opt.id), 'aria-checked': String(a[s.key] === opt.id),
-        onclick: () => choose(opt.id),
-      }, h('span', { class: 'key', 'aria-hidden': 'true' }, letter(i)), h('span', {}, opt.label), h('span', { class: 'check', 'aria-hidden': 'true' }, '✓')));
-    });
+    s.options.forEach((opt, i) => box.append(optRow(i, opt.label, { 'data-id': opt.id, role: 'radio', 'aria-pressed': String(a[s.key] === opt.id), 'aria-checked': String(a[s.key] === opt.id), onclick: () => choose(opt.id) })));
     function choose(id) {
       a[s.key] = id; save();
-      box.querySelectorAll('.row').forEach((b) => { const on = b.dataset.id === id; b.setAttribute('aria-pressed', on); b.setAttribute('aria-checked', on); });
+      box.querySelectorAll('.opt-row').forEach((b) => { const on = b.dataset.id === id; b.setAttribute('aria-pressed', on); b.setAttribute('aria-checked', on); });
       if (other) { other.hidden = id !== s.otherOn; if (!other.hidden) other.querySelector('input').focus(); }
       refreshChrome();
       if (!(s.otherOn && id === s.otherOn)) setTimeout(() => { if (state.step === s.id && isValid(s)) next(); }, 320);
@@ -363,15 +356,15 @@
       setTimeout(() => { if (state.step === s.id) next(); }, 380);
     };
     s.options.forEach((opt) => box.append(h('button', {
-      type: 'button', 'data-id': opt.id, 'aria-pressed': String(a[s.key] === opt.id), onclick: () => choose(opt.id),
-    }, h('span', { class: 'emo', 'aria-hidden': 'true' }, opt.emoji), opt.label)));
+      type: 'button', 'data-id': opt.id, 'aria-pressed': String(a[s.key] === opt.id), 'aria-label': `${opt.id}, ${opt.label}`, onclick: () => choose(opt.id),
+    }, h('span', { class: 'n' }, opt.id), h('span', { class: 'l' }, opt.label))));
     s._choose = (i) => s.options[i] && choose(s.options[i].id);
-    return h('div', {}, box, h('div', { class: 'scale-axis' }, h('span', {}, '← ' + s.axis[0]), h('span', {}, s.axis[1] + ' →')));
+    return h('div', {}, box, h('div', { class: 'scale-axis mono' }, h('span', {}, s.axis[0]), h('span', {}, s.axis[1])));
   }
 
   function renderText(s) {
     const a = A();
-    const ta = h('textarea', { class: 'field', maxlength: 2000, placeholder: s.placeholder || '', 'aria-labelledby': 'qtitle' });
+    const ta = h('textarea', { class: 'field area', maxlength: 2000, placeholder: s.placeholder || '', 'aria-labelledby': 'qtitle' });
     ta.value = a[s.key] || '';
     const count = h('span', {});
     const upd = () => { count.textContent = ta.value.length ? `${ta.value.length} / 2000` : ''; };
@@ -379,7 +372,7 @@
     upd();
     const wrap = h('div', {});
     if (s.starters) {
-      wrap.append(h('div', { class: 'starters' }, s.starters.map((t) => h('button', {
+      wrap.append(h('div', { class: 'starters' }, h('span', { class: 'mono' }, 'Start with'), s.starters.map((t) => h('button', {
         type: 'button', class: 'starter',
         onclick: () => {
           const base = ta.value.trim();
@@ -389,7 +382,7 @@
         },
       }, t))));
     }
-    wrap.append(ta, h('div', { class: 'field-meta' }, h('span', {}, '🔒 Anonymous — please skip names'), count));
+    wrap.append(ta, h('div', { class: 'field-meta mono' }, h('span', {}, 'Anonymous. Please skip names.'), count));
     if (!TOUCH) setTimeout(() => ta.focus({ preventScroll: true }), 350);
     return wrap;
   }
@@ -397,40 +390,38 @@
   function renderIntro() {
     const resumable = !!resumeTo;
     return h('section', { class: 'hero' },
-      h('div', { class: 'eyebrow' }, h('b', {}, 'A short study'), '· everyday conversations'),
-      h('h1', { html: 'Which conversations do you <em>dread</em>?' }),
-      h('p', { class: 'lead' }, 'Asking for a raise. Saying no. Talking to someone new. We’re trying to understand which everyday conversations people find hardest — and what actually helps them get better.'),
-      h('div', { class: 'chips' },
-        h('span', { class: 'chip' }, '⏱ ~4 minutes'),
-        h('span', { class: 'chip' }, '👆 Mostly taps'),
-        h('span', { class: 'chip' }, '🔒 100% anonymous')),
+      h('div', { class: 'mono' }, h('span', {}, 'A short study'), h('span', {}, '4 minutes'), h('span', {}, 'Anonymous')),
+      h('h1', {}, 'Which conversations do you find hard?'),
+      h('p', { class: 'lead' }, 'Asking for a raise. Saying no. Talking to someone new. We’re studying which everyday conversations people struggle with, and what actually helps them get better. Most questions are a single tap.'),
       h('div', { class: 'actions' },
-        h('button', { class: 'btn btn-accent', id: 'start', onclick: start }, resumable ? 'Pick up where I left off →' : 'Let’s go →'),
+        h('button', { class: 'btn btn-primary', id: 'start', onclick: start }, resumable ? 'Continue where you left off' : 'Start', TOUCH ? '' : h('span', { class: 'kbd' }, '↵')),
         resumable ? h('button', { class: 'btn btn-ghost', onclick: restart }, 'Start over') : null),
-      h('p', { class: 'fine' }, 'We don’t ask for your name, email or contact details, and we don’t track you. Your answers are stored with a random ID and used only for research.'));
+      h('p', { class: 'fine' }, 'We don’t ask for your name, email or any contact details, and nothing tracks you. Answers are stored under a random ID and used only for this research.'));
   }
 
   function renderDone(result) {
     const wrap = h('section', { class: 'hero' });
-    wrap.append(h('div', { class: 'done-mark', 'aria-hidden': 'true' }, '✓'));
-    wrap.append(h('h1', { html: 'Thank you. <em>Seriously.</em>' }));
-    let lead = 'Your answers are in. Every response helps us understand what makes conversations hard — and what might genuinely help.';
-    if (result === 'local') lead = 'Thanks for trying it out! (Demo mode — this survey isn’t connected to a backend yet, so answers stayed on this device.)';
-    if (result === 'err') lead = 'Hmm — we couldn’t reach our server. Your answers are saved on this device; tap retry when you’re back online.';
+    const tag = result === 'err' ? 'Not sent yet' : result === 'local' ? 'Demo mode' : 'Response recorded';
+    wrap.append(h('div', { class: 'mono' }, h('span', {}, tag)));
+    wrap.append(h('h1', {}, result === 'err' ? 'Almost there.' : 'Thank you. That’s everything.'));
+    let lead = 'If you know someone who’d have something to say about this, sending them the link helps us more than anything.';
+    if (result === 'local') lead = 'This copy of the survey isn’t connected to a backend yet, so your answers stayed on this device.';
+    if (result === 'err') lead = 'We couldn’t reach the server. Your answers are saved on this device, so you can retry once you’re back online.';
     wrap.append(h('p', { class: 'lead' }, lead));
     const actions = h('div', { class: 'actions' });
-    if (result === 'err') actions.append(h('button', { class: 'btn btn-accent', onclick: () => submit() }, 'Retry sending'));
+    if (result === 'err') actions.append(h('button', { class: 'btn btn-primary', onclick: () => submit() }, 'Retry'));
+    const url = location.href.split('#')[0].split('?')[0];
     actions.append(h('button', {
       class: 'btn ' + (result === 'err' ? 'btn-ghost' : 'btn-primary'),
       onclick: async () => {
-        const url = location.href.split('#')[0].split('?')[0];
-        const data = { title: 'The Conversation Check-in', text: '4 minutes, anonymous — which conversations do you find hardest?', url };
-        try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(url); toast('Link copied — thank you!'); } } catch (_) {}
+        try {
+          if (navigator.share && TOUCH) await navigator.share({ title: 'Hard Conversations Study', text: 'A 4-minute anonymous study on the conversations people find hard.', url });
+          else { await navigator.clipboard.writeText(url); toast('Link copied'); }
+        } catch (_) {}
       },
-    }, 'Share with a friend ↗'));
+    }, TOUCH && navigator.share ? 'Share the link' : 'Copy link'));
     wrap.append(actions);
-    wrap.append(h('p', { class: 'fine' }, 'Know someone who’d have a lot to say about this? Sharing the link is the biggest help.'));
-    wrap.append(h('button', { class: 'linkish', onclick: restart }, 'Submit another response (e.g. on a shared device)'));
+    wrap.append(h('p', { class: 'fine' }, 'Filling this in for someone else on the same device?', h('button', { class: 'linkish', onclick: restart }, 'Start a new response')));
     return wrap;
   }
 
@@ -457,27 +448,6 @@
 
   function goto(id, dir) { state.step = id; save(); render(dir); }
 
-  // A short, warm acknowledgement after answers that can feel exposing to give.
-  function reaction(s, a) {
-    if (s.id === 'q1' && picked(a).length >= 3) return 'Thanks for being honest 🙏';
-    if (s.id === 'q3' && (a.q3_story || '').trim().length > 20) return 'That’s really helpful — thank you';
-    if (s.id === 'q5' && Number(a.q5_impact) >= 4) return 'That’s a lot to carry. Thanks for sharing.';
-    if (s.id === 'q6' && (a.q6_tried || []).includes('none')) return 'No judgement — that’s useful to know';
-    return null;
-  }
-
-  function confetti() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const box = h('div', { class: 'confetti', 'aria-hidden': 'true' });
-    const colors = ['var(--accent)', 'var(--seq-2)', 'var(--ink)', 'var(--accent-line)'];
-    for (let k = 0; k < 48; k++) {
-      const angle = Math.random() * Math.PI * 2, dist = 120 + Math.random() * 260;
-      box.append(h('i', { style: `--x:${Math.cos(angle) * dist}px;--y:${Math.sin(angle) * dist - 120}px;--r:${Math.random() * 720 - 360}deg;background:${colors[k % 4]};animation-delay:${Math.random() * 80}ms` }));
-    }
-    document.body.append(box);
-    setTimeout(() => box.remove(), 1600);
-  }
-
   function next() {
     const s = stepById(state.step);
     if (!s) return;
@@ -486,9 +456,6 @@
     const i = vis.indexOf(s);
     if (i === vis.length - 1) return submit();
     const n = vis[i + 1];
-    const said = reaction(s, A());
-    if (said) toast(said);
-    else if (n.sec !== s.sec) toast(`Part ${n.sec + 1} of ${SECTIONS.length} · ${SECTIONS[n.sec]}`);
     goto(n.id, 1);
     queueSync();
   }
@@ -511,14 +478,13 @@
     if (submitting) return;
     submitting = true;
     clearTimeout(syncTimer);
-    nextBtn.disabled = true; nextBtn.textContent = 'Sending…';
+    nextBtn.disabled = true; setNext('Sending…');
     const r = await send('complete');
     submitting = false;
     lastResult = r;
     if (r !== 'err') state.status = 'complete';
     state.step = 'done'; save();
     render(1);
-    if (r !== 'err') confetti();
   }
 
   nextBtn.addEventListener('click', next);
@@ -540,7 +506,7 @@
       e.preventDefault(); next(); return;
     }
     if (inField) return;
-    if (s.kind === 'single' && /^[a-z]$/i.test(e.key)) { s._choose && s._choose(e.key.toUpperCase().charCodeAt(0) - 65); }
+    if (/^(single|multi|rank)$/.test(s.kind) && /^[a-z]$/i.test(e.key)) { s._choose && s._choose(e.key.toUpperCase().charCodeAt(0) - 65); }
     if (s.kind === 'scale' && /^[1-5]$/.test(e.key)) { s._choose && s._choose(Number(e.key) - 1); }
   });
 

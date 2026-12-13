@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Check-in Insights</title>
+<title>Study Results</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='20' y='20' width='60' height='60' rx='10' fill='%23111'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="dashboard.css">
 </head>
@@ -16,7 +16,7 @@
 <div class="dash">
   <header class="dash-head">
     <div>
-      <div class="brand">check<span>·</span>in <small>insights</small></div>
+      <div class="brand">Hard Conversations <span>Study</span> <small>Results</small></div>
       <p class="dash-sub" id="sourceNote">Not connected</p>
     </div>
     <div class="dash-actions" id="headActions" hidden>
@@ -28,14 +28,14 @@
   </header>
 
   <section class="gate" id="gate">
-    <h1>Your survey, <em>in numbers</em>.</h1>
+    <h1>Results</h1>
     <p>Enter the dashboard key that <code>setup()</code> printed in Apps Script. It stays in this browser only.</p>
     <form id="gateForm" class="gate-form">
       <input class="field short" id="keyInput" type="password" autocomplete="off" placeholder="Dashboard key" aria-label="Dashboard key">
       <button class="btn btn-primary" type="submit">Open dashboard</button>
     </form>
     <p class="gate-err" id="gateErr" role="alert"></p>
-    <button class="linkish" id="sample">…or preview with 180 made-up sample responses</button>
+    <button class="linkish" id="sample">Preview with sample data</button>
   </section>
 
   <section id="app" hidden>
