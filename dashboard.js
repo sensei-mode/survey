@@ -362,12 +362,12 @@
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const pick = (arr, w) => { const t = w.reduce((a, b) => a + b, 0); let x = rnd() * t; for (let i = 0; i < arr.length; i++) { x -= w[i]; if (x <= 0) return arr[i]; } return arr[arr.length - 1]; };
     const ids = (o) => o.map((x) => x.id);
-    const youngBias = { dating: 2.4, strangers: 2, friends: 1.8, interviews: 1.8, rejection: 1.6, engaging: 1.5 };
-    const olderBias = { salary: 2.2, meetings: 1.9, difficult_convos: 2, feedback: 1.7, influencing: 1.6, boundaries: 1.4 };
+    const youngBias = { dating: 2.4, small_talk: 2, friends: 1.8, interviews: 1.8, rejection: 1.6 };
+    const olderBias = { salary: 2.2, speaking: 1.9, tough_talks: 2, influencing: 1.6, boundaries: 1.4 };
     const stories = ['I froze when my manager asked me to justify my rating and I just agreed with everything.', 'I said yes to extra weekend work even though I had plans. I wish I had said I could help on Monday.', 'At a networking event I stood near the snacks for an hour and left without talking to anyone.', 'On a date the conversation died after 10 minutes and I didn’t know how to restart it.', 'My friend kept making jokes about me and I laughed along instead of saying it hurt.', 'I asked for a raise but backed down the moment they said budgets were tight.'];
     const out = [];
     for (let i = 0; i < n; i++) {
-      const age = pick(ids(S.options.q15_age), [3, 30, 38, 16, 7, 4, 2]);
+      const age = pick(ids(S.options.q15_age), [3, 30, 38, 16, 9, 4]);
       const young = age === 'u18' || age === '18_24';
       const all = S.challengeGroups.slice(0, 2).flatMap((g) => g.items.map((x) => x.id));
       const w = all.map((id) => (young ? youngBias[id] || 1 : olderBias[id] || 1));
@@ -375,24 +375,24 @@
       const ch = none ? ['none'] : [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 5) }, () => pick(all, w)))];
       const a = { q1_challenges: ch, q15_age: age,
         q16_gender: pick(ids(S.options.q16_gender), [48, 46, 2, 1, 3]),
-        q17_occupation: pick(ids(S.options.q17_occupation), young ? [45, 35, 6, 8, 3, 3] : [3, 70, 14, 7, 3, 3]) };
+        q17_occupation: pick(ids(S.options.q17_occupation), young ? [55, 35, 5, 5] : [3, 80, 14, 3]) };
       if (!none) {
         a.q2_top3 = ch.slice(0, 3);
         if (rnd() < 0.55) a.q3_story = stories[Math.floor(rnd() * stories.length)];
         for (const id of a.q2_top3) {
-          a['freq_' + id] = pick(ids(S.options.q4_frequency), [18, 26, 24, 17, 15]);
+          a['freq_' + id] = pick(ids(S.options.q4_frequency), [20, 30, 28, 22]);
           a['impact_' + id] = pick(ids(S.options.q5_impact), olderBias[id] || youngBias[id] ? [4, 14, 30, 34, 18] : [8, 24, 36, 22, 10]);
         }
         const tried = rnd() < 0.72;
-        a.q6_tried = tried ? [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => pick(ids(S.options.q6_tried).slice(0, 10), [5, 3, 6, 18, 12, 7, 24, 8, 11, 14])))] : ['none'];
+        a.q6_tried = tried ? [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => pick(ids(S.options.q6_tried).slice(0, 6), [8, 28, 30, 10, 14, 18])))] : ['none'];
         if (tried) {
           a.q7_effectiveness = pick(ids(S.options.q7_effectiveness), [10, 48, 32, 10]);
-          a.q8_improvement = pick(ids(S.options.q8_improvement), [10, 30, 28, 14, 2, 16]);
-          a.q9_assess = [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => pick(ids(S.options.q9_assess).slice(0, 10), [22, 16, 18, 10, 12, 4, 3, 4, 20, 12])))];
+          if (a.q7_effectiveness !== 'not_at_all') a.q8_improvement = pick(ids(S.options.q8_improvement), [12, 34, 28, 12, 14]);
+          if (['a_lot', 'somewhat', 'a_little'].includes(a.q8_improvement)) a.q9_assess = [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 2) }, () => pick(ids(S.options.q9_assess).slice(0, 5), [30, 25, 18, 8, 20])))];
         }
-        a.q11_assess_confidence = pick(ids(S.options.q11_assess_confidence), [3, 12, 38, 26, 11, 10]);
-        a.q12_barriers = [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 4) }, () => pick(ids(S.options.q12_barriers).slice(0, 12), [16, 10, 18, 22, 15, 8, 20, 14, 17, 9, 13, 3])))];
-        a.q13_spend = pick(ids(S.options.q13_spend), [62, 14, 12, 6, 2, 4]);
+        a.q11_assess_confidence = pick(ids(S.options.q11_assess_confidence), [10, 40, 28, 12, 10]);
+        a.q12_barriers = [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 4) }, () => pick(ids(S.options.q12_barriers).slice(0, 7), [16, 10, 18, 24, 18, 16, 14])))];
+        a.q13_spend = pick(ids(S.options.q13_spend), [62, 14, 14, 6, 4]);
       }
       const complete = rnd() < 0.78;
       out.push({ id: 's' + i, status: complete ? 'complete' : 'partial', last_step: complete ? 'q17' : pick(STEP_ORDER, [2, 2, 6, 2, 2, 5, 1, 1, 3, 3, 1, 4, 2, 1, 1, 1]),

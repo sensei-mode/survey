@@ -38,6 +38,10 @@
   }
   // The challenges we ask follow-up questions about: their ranked top 3, or their only pick.
   const rated = (a) => ((a.q2_top3 || []).length ? a.q2_top3 : picked(a)).slice(0, 3);
+  // Follow-ups only make sense for people whose efforts actually helped.
+  const IMPROVED = ['a_lot', 'somewhat', 'a_little'];
+  const someEffect = (a) => tried(a) && a.q7_effectiveness !== 'not_at_all';
+  const improved = (a) => someEffect(a) && IMPROVED.includes(a.q8_improvement);
   const needRank = (a) => Math.min(3, picked(a).length);
 
   const SECTIONS = ['Your challenges', 'What you’ve tried', 'What gets in the way', 'About you'];
@@ -84,18 +88,18 @@
       title: () => 'How well has that worked?' },
 
     { id: 'q8', sec: 1, kind: 'single', key: 'q8_improvement', options: S.options.q8_improvement,
-      show: (a) => !noneMode(a) && tried(a),
+      show: (a) => !noneMode(a) && someEffect(a),
       title: () => 'How much have you improved since you started?' },
 
     { id: 'q9', sec: 1, kind: 'multi', key: 'q9_assess', options: S.options.q9_assess, otherKey: 'q9_other',
       otherPlaceholder: 'How else do you tell?',
-      show: (a) => !noneMode(a) && tried(a),
+      show: (a) => !noneMode(a) && improved(a),
       title: () => 'How do you know whether you’ve improved?',
       help: 'Select all that apply.',
       valid: (a) => (a.q9_assess || []).length > 0 },
 
     { id: 'q10', sec: 1, kind: 'text', key: 'q10_improved_story', optional: true,
-      show: (a) => !noneMode(a) && tried(a) && ['significant', 'moderate', 'slight'].includes(a.q8_improvement),
+      show: (a) => !noneMode(a) && improved(a),
       title: () => 'Was there a moment you noticed you’d got better? What gave it away?',
       help: 'Optional, but these stories help us a lot.',
       starters: ['I realised it when…', 'Someone told me…', 'I didn’t panic when…'],
