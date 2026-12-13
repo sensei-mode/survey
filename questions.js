@@ -33,11 +33,11 @@ window.SURVEY_SCHEMA = (() => {
 
   const options = {
     q4_frequency: [
-      o('daily', 'Almost daily'),
-      o('weekly', 'A few times a week'),
-      o('monthly', 'A few times a month'),
-      o('occasionally', 'Occasionally'),
-      o('rare_important', 'Rarely, but in important situations'),
+      { id: 'daily', label: 'Almost daily', short: 'Almost daily' },
+      { id: 'weekly', label: 'A few times a week', short: 'Weekly' },
+      { id: 'monthly', label: 'A few times a month', short: 'Monthly' },
+      { id: 'occasionally', label: 'Occasionally', short: 'Occasionally' },
+      { id: 'rare_important', label: 'Rarely, but in important situations', short: 'Rarely, but when it matters' },
     ],
     q5_impact: [
       o('1', 'Very little'),

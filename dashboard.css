@@ -83,3 +83,14 @@
   background: var(--ink); color: var(--bg); font-size: 12.5px; padding: 7px 10px; border-radius: 8px; max-width: 280px; line-height: 1.4;
 }
 .tip.show { opacity: 1; }
+
+/* Per-challenge table */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl th { text-align: left; font-family: var(--mono); font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); padding: 0 10px 8px 0; white-space: nowrap; }
+.tbl td { padding: 8px 10px 8px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl td:first-child { white-space: normal; min-width: 180px; }
+.tbl tr:hover td { background: var(--surface-2); }
+.tbl .w { width: 32%; }
+.tbl td.w { display: flex; align-items: center; gap: 10px; }
+.mini { flex: 1; height: 8px; min-width: 60px; }
+.mini i { display: block; height: 100%; background: var(--accent); border-radius: 0 3px 3px 0; }

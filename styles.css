@@ -123,6 +123,21 @@ button { cursor: pointer; }
 .scale-axis { display: none; justify-content: space-between; margin-top: 10px; }
 @media (max-width: 480px) { .scale .l { display: none; } .scale button { min-height: 64px; } .scale-axis { display: flex; } }
 
+/* Matrix: one row per challenge */
+.matrix { display: grid; gap: 10px; }
+.mx-row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 10px; }
+.mx-label { font-weight: 500; font-size: 15.5px; letter-spacing: -.01em; }
+.mx-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.mx-opts.num { display: grid; grid-template-columns: repeat(5, 1fr); }
+.mx-opts button {
+  padding: 8px 12px; min-height: 38px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg);
+  font-size: 14px; color: var(--ink-2); transition: background .12s, border-color .12s, color .12s;
+}
+.mx-opts.num button { font-family: var(--mono); font-size: 15px; }
+.mx-opts button:hover { border-color: var(--line-strong); }
+.mx-opts button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mx-axis { display: flex; justify-content: space-between; padding: 2px 2px 0; }
+
 /* Text */
 .field {
   width: 100%; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -133,6 +148,18 @@ button { cursor: pointer; }
 .field.short { height: 46px; padding: 0 14px; }
 .field::placeholder { color: var(--muted); opacity: .7; }
 .other-wrap { margin-top: 10px; }
+.ta-wrap { position: relative; }
+.ta-wrap.has-mic .field.area { padding-bottom: 56px; }
+.mic {
+  position: absolute; left: 10px; bottom: 12px; display: inline-flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 12px 0 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg);
+  font-size: 13.5px; color: var(--ink-2); transition: background .12s, border-color .12s, color .12s;
+}
+.mic:hover { border-color: var(--line-strong); }
+.mic[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mic[aria-pressed="true"] svg { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .mic[aria-pressed="true"] svg { animation: none; } }
 .starters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
 .starters .mono { margin-right: 4px; }
 .starter {

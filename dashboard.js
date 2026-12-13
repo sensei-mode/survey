@@ -116,6 +116,32 @@
     for (const r of rows) { const v = r.answers[key]; if (v == null || !(v in c)) continue; base++; c[v]++; }
     return { base, items: opts.map((o) => ({ id: o.id, label: o.label, emoji: o.emoji, n: c[o.id] })) };
   }
+  // Q4 and Q5 are asked per challenge, stored as freq_<challenge> and impact_<challenge>.
+  function countPooled(rows, prefix, opts) {
+    const c = Object.fromEntries(opts.map((o) => [o.id, 0]));
+    let base = 0;
+    for (const r of rows) for (const [k, v] of Object.entries(r.answers)) if (k.startsWith(prefix) && v in c) { c[v]++; base++; }
+    return { base, items: opts.map((o) => ({ id: o.id, label: o.label, n: c[o.id] })) };
+  }
+  const impactsOf = (a) => Object.entries(a).filter(([k]) => k.startsWith('impact_')).map(([, v]) => Number(v)).filter(Boolean);
+
+  function painTable(rows, opts) {
+    const stats = opts.filter((o) => o.id !== 'none').map((o) => {
+      const fr = rows.map((r) => r.answers['freq_' + o.id]).filter(Boolean);
+      const im = rows.map((r) => Number(r.answers['impact_' + o.id])).filter(Boolean);
+      return { label: o.label, n: Math.max(fr.length, im.length), often: fr.filter((f) => f === 'daily' || f === 'weekly').length, fn: fr.length,
+        avg: im.length ? im.reduce((x, y) => x + y, 0) / im.length : 0, severe: im.filter((x) => x >= 4).length, inn: im.length };
+    }).filter((x) => x.n).sort((x, y) => y.avg - x.avg || y.n - x.n);
+    if (!stats.length) return h('div', { class: 'empty' }, 'No answers yet in this view.');
+    const tbl = h('table', { class: 'tbl' }, h('tr', {}, h('th', {}, 'Challenge'), h('th', {}, 'Rated by'), h('th', {}, 'Weekly or more'), h('th', {}, 'Impact 4–5'), h('th', { class: 'w' }, 'Avg. impact')));
+    for (const x of stats) {
+      tbl.append(h('tr', { 'data-tip': `${x.label}: rated by ${x.n}, avg impact ${x.avg.toFixed(1)} / 5` },
+        h('td', {}, x.label), h('td', {}, String(x.n)), h('td', {}, x.fn ? `${pct(x.often, x.fn)}%` : '–'), h('td', {}, x.inn ? `${pct(x.severe, x.inn)}%` : '–'),
+        h('td', { class: 'w' }, h('div', { class: 'mini' }, h('i', { style: `width:${(x.avg / 5) * 100}%` })), h('span', {}, x.avg ? x.avg.toFixed(1) : '–'))));
+    }
+    return h('div', { class: 'heat-wrap' }, tbl);
+  }
+
   const median = (xs) => { if (!xs.length) return 0; const s = xs.slice().sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
   // ───────── Chart pieces ─────────
@@ -161,8 +187,9 @@
     g.append(card('Which conversations are hard?', '% of respondents who selected each challenge (Q1)', bars(countMulti(rows, 'q1_challenges', challengeOpts)), true));
     g.append(card('Top priorities', 'Weighted score: #1 = 3 pts, #2 = 2, #3 = 1 (Q2) — what people most want to fix', priorityBars(rows, challengeOpts)));
     g.append(card('Work vs. personal', 'Share of respondents who picked at least one challenge from each area', areaBars(rows)));
-    g.append(card('How often it happens', 'For their #1 challenge (Q4)', bars(countSingle(rows, 'q4_frequency', S.options.q4_frequency), { sort: false })));
-    g.append(card('How much it holds them back', 'Negative effect on life (Q5), 1 = very little, 5 = extremely', bars(countSingle(rows, 'q5_impact', S.options.q5_impact), { sort: false })));
+    g.append(card('How often and how much it hurts, by challenge', 'Each respondent rates their top 3. Sorted by average impact. “Weekly or more” means almost daily or a few times a week.', painTable(rows, challengeOpts), true));
+    g.append(card('How often they come up', 'All ratings pooled across everyone’s top 3 (Q4)', bars(countPooled(rows, 'freq_', S.options.q4_frequency), { sort: false })));
+    g.append(card('How much they hold people back', 'All ratings pooled, 1 = very little, 5 = a lot (Q5)', bars(countPooled(rows, 'impact_', S.options.q5_impact), { sort: false })));
     g.append(heatmapCard(rows, challengeOpts));
 
     // What they've tried
@@ -193,7 +220,7 @@
   function renderKpis(rows) {
     const started = ALL.length, done = ALL.filter((r) => r.status === 'complete').length;
     const durs = rows.filter((r) => r.status === 'complete' && r.duration_sec > 0 && r.duration_sec < 3600).map((r) => r.duration_sec);
-    const imp = rows.map((r) => Number(r.answers.q5_impact)).filter(Boolean);
+    const imp = rows.flatMap((r) => impactsOf(r.answers));
     const withC = rows.filter((r) => (r.answers.q1_challenges || []).some((x) => x !== 'none')).length;
     const triedBase = rows.filter((r) => (r.answers.q6_tried || []).length);
     const tried = triedBase.filter((r) => !r.answers.q6_tried.includes('none')).length;
@@ -302,7 +329,7 @@
           top ? h('span', {}, top === 'other' ? (a.q1_other || 'Other') : S.challengeLabel[top]) : null,
           a.q15_age ? h('span', {}, L.q15_age[a.q15_age]) : null,
           a.q16_gender ? h('span', {}, L.q16_gender[a.q16_gender]) : null,
-          a.q5_impact ? h('span', {}, `impact ${a.q5_impact}/5`) : null)));
+          top && a['impact_' + top] ? h('span', {}, `impact ${a['impact_' + top]}/5`) : null)));
       }
     };
     const fieldSel = h('select', { class: 'filters', onchange: (e) => { quoteField = e.target.value; fill(); } },
@@ -352,8 +379,10 @@
       if (!none) {
         a.q2_top3 = ch.slice(0, 3);
         if (rnd() < 0.55) a.q3_story = stories[Math.floor(rnd() * stories.length)];
-        a.q4_frequency = pick(ids(S.options.q4_frequency), [18, 26, 24, 17, 15]);
-        a.q5_impact = pick(ids(S.options.q5_impact), [6, 20, 34, 28, 12]);
+        for (const id of a.q2_top3) {
+          a['freq_' + id] = pick(ids(S.options.q4_frequency), [18, 26, 24, 17, 15]);
+          a['impact_' + id] = pick(ids(S.options.q5_impact), olderBias[id] || youngBias[id] ? [4, 14, 30, 34, 18] : [8, 24, 36, 22, 10]);
+        }
         const tried = rnd() < 0.72;
         a.q6_tried = tried ? [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => pick(ids(S.options.q6_tried).slice(0, 10), [5, 3, 6, 18, 12, 7, 24, 8, 11, 14])))] : ['none'];
         if (tried) {

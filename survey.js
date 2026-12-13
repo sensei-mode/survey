@@ -36,12 +36,8 @@
     if (id === 'other') return (a.q1_other || '').trim() || 'your challenge';
     return S.challengeLabel[id] || id;
   }
-  function biggest(a) {
-    const id = (a.q2_top3 || [])[0] || picked(a)[0];
-    if (!id) return 'this';
-    const l = labelOf(a, id);
-    return id === 'other' ? l : l.charAt(0).toLowerCase() + l.slice(1);
-  }
+  // The challenges we ask follow-up questions about: their ranked top 3, or their only pick.
+  const rated = (a) => ((a.q2_top3 || []).length ? a.q2_top3 : picked(a)).slice(0, 3);
   const needRank = (a) => Math.min(3, picked(a).length);
 
   const SECTIONS = ['Your challenges', 'What you’ve tried', 'What gets in the way', 'About you'];
@@ -66,21 +62,20 @@
       starters: ['I froze when…', 'I said yes even though…', 'I wish I had said…'],
       placeholder: 'Type your answer here' },
 
-    { id: 'q4', sec: 0, kind: 'single', key: 'q4_frequency', options: S.options.q4_frequency,
+    { id: 'q4', sec: 0, kind: 'matrix', prefix: 'freq_', options: S.options.q4_frequency,
       show: (a) => !noneMode(a),
-      title: (a) => `How often do you run into <span class="hl">${esc(biggest(a))}</span>?`,
-      help: 'Your number one. A rough guess is fine.' },
+      title: (a) => rated(a).length > 1 ? 'How often does each of these come up?' : 'How often does this come up?',
+      help: 'A rough guess is fine.' },
 
-    { id: 'q5', sec: 0, kind: 'scale', key: 'q5_impact', options: S.options.q5_impact,
+    { id: 'q5', sec: 0, kind: 'matrix', prefix: 'impact_', options: S.options.q5_impact, numeric: true,
       show: (a) => !noneMode(a),
-      title: () => 'How much does it hold you back?',
-      help: 'At work, in relationships, in how you feel. Whatever applies.',
-      axis: ['Very little', 'Extremely'] },
+      title: (a) => rated(a).length > 1 ? 'How much does each one hold you back?' : 'How much does it hold you back?',
+      help: 'From 1, very little, to 5, a lot. Think work, relationships, how you feel.' },
 
     { id: 'q6', sec: 1, kind: 'multi', key: 'q6_tried', options: S.options.q6_tried, exclusive: ['none'], otherKey: 'q6_other',
       otherPlaceholder: 'What else have you tried?',
       show: (a) => !noneMode(a),
-      title: () => 'Have you tried to get better at it? What have you tried?',
+      title: (a) => rated(a).length > 1 ? 'Have you tried to get better at any of these? What have you tried?' : 'Have you tried to get better at it? What have you tried?',
       help: 'Select all that apply.',
       valid: (a) => (a.q6_tried || []).length > 0 },
 
@@ -113,7 +108,7 @@
     { id: 'q12', sec: 2, kind: 'multi', key: 'q12_barriers', options: S.options.q12_barriers, exclusive: ['nothing'], otherKey: 'q12_other',
       otherPlaceholder: 'What else gets in the way?',
       show: (a) => !noneMode(a),
-      title: () => 'What’s stopped you from working on it more?',
+      title: () => 'What’s stopped you from working on this more?',
       help: 'Select all that apply.',
       valid: (a) => (a.q12_barriers || []).length > 0 },
 
@@ -134,8 +129,10 @@
 
   const visible = () => STEPS.filter((s) => !s.show || s.show(A()));
   const stepById = (id) => STEPS.find((s) => s.id === id);
+  const matrixKeys = (s, a) => rated(a).map((id) => s.prefix + id);
   function isValid(s, a = A()) {
     if (s.valid) return s.valid(a);
+    if (s.kind === 'matrix') return matrixKeys(s, a).every((k) => a[k]);
     if (s.optional) return true;
     if (s.kind === 'single' || s.kind === 'scale') {
       if (!a[s.key]) return false;
@@ -145,6 +142,7 @@
     return true;
   }
   function hasAnswer(s, a = A()) {
+    if (s.kind === 'matrix') return matrixKeys(s, a).some((k) => a[k]);
     const v = a[s.key];
     return Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim());
   }
@@ -154,7 +152,7 @@
     const a = A();
     const out = {};
     for (const s of visible()) {
-      const keys = [s.key];
+      const keys = s.kind === 'matrix' ? matrixKeys(s, a) : [s.key];
       if (s.otherKey) keys.push(s.otherKey);
       for (const k of keys) if (a[k] != null && a[k] !== '' && !(Array.isArray(a[k]) && !a[k].length)) out[k] = a[k];
     }
@@ -223,7 +221,7 @@
     const i = inQ ? vis.indexOf(s) : (state.step === 'done' ? vis.length : 0);
     $('#progressBar > i').style.width = `${Math.round((i / vis.length) * 100)}%`;
     // A count like "4 / 13" jumps around as branches open, so show a rough time left instead.
-    const left = inQ ? vis.slice(i).reduce((t, st) => t + (st.kind === 'text' ? 40 : st.kind === 'single' || st.kind === 'scale' ? 8 : 15), 0) : 0;
+    const left = inQ ? vis.slice(i).reduce((t, st) => t + (st.kind === 'text' ? 40 : st.kind === 'single' || st.kind === 'scale' ? 8 : st.kind === 'matrix' ? 18 : 15), 0) : 0;
     $('#progressMeta').textContent = !inQ ? '' : left < 45 ? 'Almost done' : `${Math.max(1, Math.round(left / 60))} min left`;
     if (!inQ) return;
     const last = i === vis.length - 1;
@@ -362,6 +360,68 @@
     return h('div', {}, box, h('div', { class: 'scale-axis mono' }, h('span', {}, s.axis[0]), h('span', {}, s.axis[1])));
   }
 
+  function renderMatrix(s) {
+    const a = A();
+    const box = h('div', { class: 'matrix' });
+    for (const id of rated(a)) {
+      const k = s.prefix + id;
+      const opts = h('div', { class: 'mx-opts' + (s.numeric ? ' num' : '') });
+      for (const opt of s.options) {
+        opts.append(h('button', {
+          type: 'button', 'data-id': opt.id, 'aria-pressed': String(a[k] === opt.id), 'aria-label': opt.label, title: opt.label,
+          onclick: () => {
+            const wasDone = isValid(s);
+            a[k] = opt.id; save();
+            opts.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === opt.id));
+            refreshChrome();
+            // Move on only when this tap completed the grid, not when someone revises an answer.
+            if (!wasDone && isValid(s)) setTimeout(() => { if (state.step === s.id && isValid(s)) next(); }, 450);
+          },
+        }, s.numeric ? opt.id : opt.short || opt.label));
+      }
+      box.append(h('div', { class: 'mx-row', role: 'radiogroup', 'aria-label': labelOf(a, id) }, h('div', { class: 'mx-label' }, labelOf(a, id)), opts));
+    }
+    if (s.numeric) box.append(h('div', { class: 'mx-axis mono' }, h('span', {}, '1 · Very little'), h('span', {}, '5 · A lot')));
+    return box;
+  }
+
+  // Voice answers: the browser's speech-to-text fills the text box. We keep only the words, never audio.
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let activeRec = null;
+  function stopVoice() { if (activeRec) { try { activeRec.stop(); } catch (_) {} activeRec = null; } }
+  const MIC = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg>';
+  function micButton(ta) {
+    if (!SpeechRec) return null;
+    const label = h('span', {}, 'Answer by voice');
+    const btn = h('button', { type: 'button', class: 'mic', 'aria-pressed': 'false' }, label);
+    btn.insertAdjacentHTML('afterbegin', MIC);
+    const idle = () => { btn.setAttribute('aria-pressed', 'false'); label.textContent = 'Answer by voice'; };
+    btn.addEventListener('click', () => {
+      if (activeRec) { stopVoice(); idle(); return; }
+      const rec = new SpeechRec();
+      rec.lang = 'en-IN';
+      rec.interimResults = true;
+      rec.continuous = true;
+      const base = ta.value.trim() ? ta.value.trim() + ' ' : '';
+      rec.onresult = (e) => {
+        let text = '';
+        for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+        ta.value = base + text.trim();
+        ta.dispatchEvent(new Event('input'));
+      };
+      rec.onend = () => { if (activeRec === rec) activeRec = null; idle(); };
+      rec.onerror = (e) => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Microphone access is blocked. You can type instead.');
+        else if (e.error === 'no-speech') toast('Didn’t catch that. Try again?');
+      };
+      try { rec.start(); } catch (_) { return; }
+      activeRec = rec;
+      btn.setAttribute('aria-pressed', 'true');
+      label.textContent = 'Listening… tap to stop';
+    });
+    return btn;
+  }
+
   function renderText(s) {
     const a = A();
     const ta = h('textarea', { class: 'field area', maxlength: 2000, placeholder: s.placeholder || '', 'aria-labelledby': 'qtitle' });
@@ -382,7 +442,8 @@
         },
       }, t))));
     }
-    wrap.append(ta, h('div', { class: 'field-meta mono' }, h('span', {}, 'Anonymous. Please skip names.'), count));
+    const mic = micButton(ta);
+    wrap.append(h('div', { class: 'ta-wrap' + (mic ? ' has-mic' : '') }, ta, mic), h('div', { class: 'field-meta mono' }, h('span', {}, mic ? 'Type or speak. Please skip names.' : 'Anonymous. Please skip names.'), count));
     if (!TOUCH) setTimeout(() => ta.focus({ preventScroll: true }), 350);
     return wrap;
   }
@@ -429,6 +490,7 @@
   let lastResult = null;
   let resumeTo = null; // question to return to when someone comes back mid-survey
   function render(dir = 1) {
+    stopVoice();
     const s = stepById(state.step);
     let node;
     if (state.step === 'intro') node = renderIntro();
@@ -436,7 +498,7 @@
     else {
       node = document.createDocumentFragment();
       node.append(header(s));
-      node.append(({ multi: renderMulti, rank: renderRank, single: renderSingle, scale: renderScale, text: renderText })[s.kind](s));
+      node.append(({ multi: renderMulti, rank: renderRank, single: renderSingle, scale: renderScale, matrix: renderMatrix, text: renderText })[s.kind](s));
     }
     stage.replaceChildren(node);
     stage.classList.remove('anim-fwd', 'anim-back');

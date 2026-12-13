@@ -30,6 +30,8 @@ Every response then appears as a row in the `responses` tab. The sheet has one c
 - Each respondent gets a random ID in their browser. No name, email or IP is stored.
 - Progress is saved as `partial` while someone answers, so you can see where people drop off. It becomes `complete` when they submit.
 - If someone reloads or comes back later, they pick up where they left off.
+- Frequency and impact are asked for each of the person's top 3 challenges. They're stored as `freq_<challenge>` and `impact_<challenge>`, e.g. `freq_salary`, `impact_dating`, so the sheet gets one column per challenge.
+- The written questions can be answered by voice in browsers that support speech-to-text (Chrome, Edge, Safari). The browser turns speech into text; only the text is saved, never audio. Chrome does the transcription on Google's servers.
 - Branching: picking "None of these" skips the deep-dive questions. Picking "haven't tried anything" skips the effectiveness and improvement questions. Q10 only shows to people who say they improved.
 
 ## Dashboard
