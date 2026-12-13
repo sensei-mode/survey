@@ -1,11 +1,11 @@
 /**
- * Conversation Check-in — anonymous survey backend.
+ * Hard Conversations Study: anonymous survey backend.
  *
- * Lives inside a Google Sheet (Extensions → Apps Script). Each respondent gets one row,
+ * Lives inside a Google Sheet (Extensions, Apps Script). Each respondent gets one row,
  * keyed by a random id generated in their browser, and the row is upserted as they progress
  * (status "partial") until they submit (status "complete"). No IP, name or email is stored.
  *
- * Setup: run setup() once, then Deploy → New deployment → Web app
+ * Setup: run setup() once, then Deploy, New deployment, Web app
  *        (Execute as: Me, Who has access: Anyone). See README.md.
  */
 
