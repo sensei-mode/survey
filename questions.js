@@ -72,13 +72,6 @@ window.SURVEY_SCHEMA = (() => {
       o('intuition', 'Mostly gut feel'),
       o('other', 'Something else'),
     ],
-    q11_assess_confidence: [
-      o('very', 'Very confident'),
-      o('somewhat', 'Somewhat confident'),
-      o('slightly', 'Slightly confident'),
-      o('not_at_all', 'Not confident'),
-      o('never', "I've never tried to judge it"),
-    ],
     q12_barriers: [
       o('time', 'Lack of time'),
       o('cost', 'Professional help is expensive'),
@@ -90,12 +83,11 @@ window.SURVEY_SCHEMA = (() => {
       o('nothing', 'Nothing in particular'),
       o('other', 'Something else'),
     ],
-    q13_spend: [
-      o('none', 'No'),
-      o('lt1k', 'Less than ₹1,000'),
-      o('1k_5k', '₹1,000–5,000'),
-      o('gt5k', 'More than ₹5,000'),
-      o('pna', 'Prefer not to say'),
+    q13_pay: [
+      o('definitely', 'Yes, definitely'),
+      o('probably', 'Probably'),
+      o('maybe', 'Maybe'),
+      o('no', 'No'),
     ],
     q15_age: [
       o('u18', 'Under 18'),
@@ -132,9 +124,7 @@ window.SURVEY_SCHEMA = (() => {
     q6_tried: { therapist: 'professional', coach: 'professional', mentor: 'people', friends: 'people', family: 'people', colleagues: 'people' },
     q8_improvement: { significant: 'a_lot', moderate: 'somewhat', slight: 'a_little', none: 'not_really', worse: 'not_really' },
     q9_assess: { less_anxiety: 'confident', handle_better: 'outcomes', feedback_people: 'feedback', feedback_pro: 'feedback', structured: 'tracking', no_way: null },
-    q11_assess_confidence: { extremely: 'very' },
     q12_barriers: { no_partner: 'no_practice', uncomfortable: 'judged', measuring: 'no_feedback', what_to_improve: 'where_start' },
-    q13_spend: { '5k_20k': 'gt5k', gt20k: 'gt5k' },
     q15_age: { '45_54': '45p', '55p': '45p' },
     q17_occupation: { between: 'other', pna: null },
   };

@@ -105,10 +105,6 @@
       starters: ['I realised it when…', 'Someone told me…', 'I didn’t panic when…'],
       placeholder: 'Type your answer here' },
 
-    { id: 'q11', sec: 1, kind: 'single', key: 'q11_assess_confidence', options: S.options.q11_assess_confidence,
-      show: (a) => !noneMode(a),
-      title: () => 'How confident are you that you can judge your own progress objectively?' },
-
     { id: 'q12', sec: 2, kind: 'multi', key: 'q12_barriers', options: S.options.q12_barriers, exclusive: ['nothing'], otherKey: 'q12_other',
       otherPlaceholder: 'What else gets in the way?',
       show: (a) => !noneMode(a),
@@ -116,9 +112,10 @@
       help: 'Select all that apply.',
       valid: (a) => (a.q12_barriers || []).length > 0 },
 
-    { id: 'q13', sec: 2, kind: 'single', key: 'q13_spend', options: S.options.q13_spend,
+    { id: 'q13', sec: 2, kind: 'single', key: 'q13_pay', options: S.options.q13_pay,
       show: (a) => !noneMode(a),
-      title: () => 'Have you spent money on improving any of these in the last 12 months?' },
+      title: () => 'If something genuinely helped you get better at this, would you pay for it?',
+      help: 'A gut answer is fine.' },
 
     { id: 'q15', sec: 3, kind: 'single', key: 'q15_age', options: S.options.q15_age,
       title: () => 'What’s your age group?' },

@@ -18,8 +18,8 @@
   const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
   const labelMap = (list) => Object.fromEntries(list.map((o) => [o.id, o.label]));
   const L = Object.fromEntries(Object.entries(S.options).map(([k, v]) => [k, labelMap(v)]));
-  const STEP_ORDER = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13', 'q15', 'q16', 'q17'];
-  const STEP_NAME = { q1: 'Challenges', q2: 'Top 3', q3: 'Story', q4: 'Frequency', q5: 'Impact', q6: 'Tried', q7: 'Effectiveness', q8: 'Improvement', q9: 'Assessing', q10: 'Improvement story', q11: 'Assess confidence', q12: 'Barriers', q13: 'Spend', q15: 'Age', q16: 'Gender', q17: 'Occupation' };
+  const STEP_ORDER = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q12', 'q13', 'q15', 'q16', 'q17'];
+  const STEP_NAME = { q1: 'Challenges', q2: 'Top 3', q3: 'Story', q4: 'Frequency', q5: 'Impact', q6: 'Tried', q7: 'Effectiveness', q8: 'Improvement', q9: 'Assessing', q10: 'Improvement story', q12: 'Barriers', q13: 'Would pay', q15: 'Age', q16: 'Gender', q17: 'Occupation' };
 
   let ALL = [];
   let source = '';
@@ -201,11 +201,10 @@
       h('div', { style: 'height:16px' }),
       bars(countSingle(rows, 'q8_improvement', S.options.q8_improvement), { sort: false }))));
     g.append(card('How they judge progress', '% of those who tried something (Q9)', bars(countMulti(rows, 'q9_assess', S.options.q9_assess))));
-    g.append(card('Confidence in self-assessment', 'Can they judge their progress objectively? (Q11)', bars(countSingle(rows, 'q11_assess_confidence', S.options.q11_assess_confidence), { sort: false })));
 
     // Barriers & money
     g.append(card('What gets in the way', '% of respondents (Q12)', bars(countMulti(rows, 'q12_barriers', S.options.q12_barriers))));
-    g.append(card('Money spent in the last 12 months', 'Specifically on improving these skills (Q13)', bars(countSingle(rows, 'q13_spend', S.options.q13_spend), { sort: false })));
+    g.append(card('Would they pay?', 'For something that genuinely helped them get better (Q13)', bars(countSingle(rows, 'q13_pay', S.options.q13_pay), { sort: false })));
 
     // Demographics
     g.append(card('Age', null, bars(countSingle(rows, 'q15_age', S.options.q15_age), { sort: false })));
@@ -224,8 +223,8 @@
     const withC = rows.filter((r) => (r.answers.q1_challenges || []).some((x) => x !== 'none')).length;
     const triedBase = rows.filter((r) => (r.answers.q6_tried || []).length);
     const tried = triedBase.filter((r) => !r.answers.q6_tried.includes('none')).length;
-    const spendBase = rows.filter((r) => r.answers.q13_spend && r.answers.q13_spend !== 'pna');
-    const spent = spendBase.filter((r) => r.answers.q13_spend !== 'none').length;
+    const payBase = rows.filter((r) => r.answers.q13_pay);
+    const wouldPay = payBase.filter((r) => r.answers.q13_pay === 'definitely' || r.answers.q13_pay === 'probably').length;
     const m = median(durs);
     const tiles = [
       [done, 'completed responses'],
@@ -234,7 +233,7 @@
       [rows.length ? `${pct(withC, rows.length)}%` : '—', 'report ≥1 challenge'],
       [imp.length ? (imp.reduce((a, b) => a + b, 0) / imp.length).toFixed(1) : '—', 'avg. impact (1–5)'],
       [triedBase.length ? `${pct(tried, triedBase.length)}%` : '—', 'actively tried to improve'],
-      [spendBase.length ? `${pct(spent, spendBase.length)}%` : '—', 'spent money on it'],
+      [payBase.length ? `${pct(wouldPay, payBase.length)}%` : '—', 'would definitely or probably pay'],
     ];
     $('#kpis').replaceChildren(...tiles.map(([v, l]) => h('div', { class: 'kpi' }, h('div', { class: 'v' }, String(v)), h('div', { class: 'l' }, l))));
   }
@@ -390,12 +389,11 @@
           if (a.q7_effectiveness !== 'not_at_all') a.q8_improvement = pick(ids(S.options.q8_improvement), [12, 34, 28, 12, 14]);
           if (['a_lot', 'somewhat', 'a_little'].includes(a.q8_improvement)) a.q9_assess = [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 2) }, () => pick(ids(S.options.q9_assess).slice(0, 5), [30, 25, 18, 8, 20])))];
         }
-        a.q11_assess_confidence = pick(ids(S.options.q11_assess_confidence), [10, 40, 28, 12, 10]);
         a.q12_barriers = [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 4) }, () => pick(ids(S.options.q12_barriers).slice(0, 7), [16, 10, 18, 24, 18, 16, 14])))];
-        a.q13_spend = pick(ids(S.options.q13_spend), [62, 14, 14, 6, 4]);
+        a.q13_pay = pick(ids(S.options.q13_pay), [14, 30, 36, 20]);
       }
       const complete = rnd() < 0.78;
-      out.push({ id: 's' + i, status: complete ? 'complete' : 'partial', last_step: complete ? 'q17' : pick(STEP_ORDER, [2, 2, 6, 2, 2, 5, 1, 1, 3, 3, 1, 4, 2, 1, 1, 1]),
+      out.push({ id: 's' + i, status: complete ? 'complete' : 'partial', last_step: complete ? 'q17' : pick(STEP_ORDER, [2, 2, 6, 2, 2, 5, 1, 1, 3, 3, 4, 2, 1, 1, 1]),
         duration_sec: 150 + Math.floor(rnd() * 260), device: pick(['mobile', 'desktop', 'tablet'], [72, 25, 3]), answers: a });
     }
     return out;
