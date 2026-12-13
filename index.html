@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Conversation Check-in</title>
+<meta name="description" content="A 4-minute anonymous study on everyday communication challenges — at work, with friends, and everywhere in between.">
+<meta property="og:title" content="The Conversation Check-in">
+<meta property="og:description" content="4 minutes, mostly taps, fully anonymous. Help us understand the conversations people find hardest.">
+<meta name="theme-color" content="#f6f1e8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="survey">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">check<span>·</span>in</div>
+      <div class="progress-meta" id="progressMeta"></div>
+    </div>
+    <div class="progress" id="progressBar" hidden><i></i></div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="stage" id="stage" tabindex="-1" aria-live="polite"></div>
+  </main>
+
+  <nav class="navbar" id="navbar" hidden>
+    <div class="navbar-inner">
+      <button class="btn btn-ghost btn-icon" id="back" aria-label="Previous question">←</button>
+      <span class="nav-hint" id="hint"></span>
+      <button class="btn btn-ghost" id="skip" hidden>Skip</button>
+      <button class="btn btn-primary" id="next">Continue</button>
+    </div>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script src="survey.js"></script>
+</body>
+</html>

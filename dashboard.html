@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Check-in Insights</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="dash">
+  <header class="dash-head">
+    <div>
+      <div class="brand">check<span>·</span>in <small>insights</small></div>
+      <p class="dash-sub" id="sourceNote">Not connected</p>
+    </div>
+    <div class="dash-actions" id="headActions" hidden>
+      <button class="btn btn-ghost sm" id="refresh">↻ Refresh</button>
+      <button class="btn btn-ghost sm" id="csv">Export CSV</button>
+      <button class="btn btn-ghost sm" id="json">Export JSON</button>
+      <button class="btn btn-ghost sm" id="logout">Lock</button>
+    </div>
+  </header>
+
+  <section class="gate" id="gate">
+    <h1>Your survey, <em>in numbers</em>.</h1>
+    <p>Enter the dashboard key that <code>setup()</code> printed in Apps Script. It stays in this browser only.</p>
+    <form id="gateForm" class="gate-form">
+      <input class="field short" id="keyInput" type="password" autocomplete="off" placeholder="Dashboard key" aria-label="Dashboard key">
+      <button class="btn btn-primary" type="submit">Open dashboard</button>
+    </form>
+    <p class="gate-err" id="gateErr" role="alert"></p>
+    <button class="linkish" id="sample">…or preview with 180 made-up sample responses</button>
+  </section>
+
+  <section id="app" hidden>
+    <div class="filters" id="filters"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
