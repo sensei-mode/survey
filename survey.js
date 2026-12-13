@@ -221,6 +221,8 @@
     // A count like "4 / 13" jumps around as branches open, so show a rough time left instead.
     const left = inQ ? vis.slice(i).reduce((t, st) => t + (st.kind === 'text' ? 40 : st.kind === 'single' || st.kind === 'scale' ? 8 : 15), 0) : 0;
     $('#progressMeta').textContent = !inQ ? '' : left < 45 ? 'almost done' : `~${Math.max(1, Math.round(left / 60))} min left`;
+    const cur = inQ ? s.sec : state.step === 'done' ? SECTIONS.length : -1;
+    $('#dots').replaceChildren(...(cur < 0 ? [] : SECTIONS.map((_, k) => h('i', { class: k < cur ? 'on' : k === cur ? 'cur' : '' }))));
     if (!inQ) return;
     const last = i === vis.length - 1;
     const answered = hasAnswer(s);
@@ -455,6 +457,27 @@
 
   function goto(id, dir) { state.step = id; save(); render(dir); }
 
+  // A short, warm acknowledgement after answers that can feel exposing to give.
+  function reaction(s, a) {
+    if (s.id === 'q1' && picked(a).length >= 3) return 'Thanks for being honest 🙏';
+    if (s.id === 'q3' && (a.q3_story || '').trim().length > 20) return 'That’s really helpful — thank you';
+    if (s.id === 'q5' && Number(a.q5_impact) >= 4) return 'That’s a lot to carry. Thanks for sharing.';
+    if (s.id === 'q6' && (a.q6_tried || []).includes('none')) return 'No judgement — that’s useful to know';
+    return null;
+  }
+
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const box = h('div', { class: 'confetti', 'aria-hidden': 'true' });
+    const colors = ['var(--accent)', 'var(--seq-2)', 'var(--ink)', 'var(--accent-line)'];
+    for (let k = 0; k < 48; k++) {
+      const angle = Math.random() * Math.PI * 2, dist = 120 + Math.random() * 260;
+      box.append(h('i', { style: `--x:${Math.cos(angle) * dist}px;--y:${Math.sin(angle) * dist - 120}px;--r:${Math.random() * 720 - 360}deg;background:${colors[k % 4]};animation-delay:${Math.random() * 80}ms` }));
+    }
+    document.body.append(box);
+    setTimeout(() => box.remove(), 1600);
+  }
+
   function next() {
     const s = stepById(state.step);
     if (!s) return;
@@ -463,7 +486,9 @@
     const i = vis.indexOf(s);
     if (i === vis.length - 1) return submit();
     const n = vis[i + 1];
-    if (n.sec !== s.sec) toast(`Part ${n.sec + 1} of ${SECTIONS.length} · ${SECTIONS[n.sec]}`);
+    const said = reaction(s, A());
+    if (said) toast(said);
+    else if (n.sec !== s.sec) toast(`Part ${n.sec + 1} of ${SECTIONS.length} · ${SECTIONS[n.sec]}`);
     goto(n.id, 1);
     queueSync();
   }
@@ -493,6 +518,7 @@
     if (r !== 'err') state.status = 'complete';
     state.step = 'done'; save();
     render(1);
+    if (r !== 'err') confetti();
   }
 
   nextBtn.addEventListener('click', next);
